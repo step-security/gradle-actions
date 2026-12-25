@@ -1,8 +1,7 @@
 import * as core from '@actions/core'
-import {BuildScanConfig} from '../configuration'
-import {setupToken} from './short-lived-token'
+import {DevelocityConfig} from '../configuration'
 
-export async function setup(config: BuildScanConfig): Promise<void> {
+export function setup(config: DevelocityConfig): void {
     maybeExportVariable('DEVELOCITY_INJECTION_INIT_SCRIPT_NAME', 'gradle-actions.inject-develocity.init.gradle')
     maybeExportVariable('DEVELOCITY_INJECTION_CUSTOM_VALUE', 'gradle-actions')
 
@@ -28,23 +27,54 @@ export async function setup(config: BuildScanConfig): Promise<void> {
         'DEVELOCITY_INJECTION_PLUGIN_REPOSITORY_PASSWORD',
         config.getPluginRepository().getPassword()
     )
+    maybeExportVariableNotEmpty('DEVELOCITY_INJECTION_ENFORCE_BUILD_CACHE', config.getDevelocityEnforceBuildCache())
+    maybeExportVariableNotEmpty(
+        'DEVELOCITY_INJECTION_REMOTE_BUILD_CACHE_ENABLED',
+        config.getDevelocityRemoteBuildCacheEnabled()
+    )
+    maybeExportVariableNotEmpty(
+        'DEVELOCITY_INJECTION_REMOTE_BUILD_CACHE_PUSH',
+        config.getDevelocityRemoteBuildCachePush()
+    )
+    maybeExportVariableNotEmpty(
+        'DEVELOCITY_INJECTION_REMOTE_BUILD_CACHE_SERVER',
+        config.getDevelocityRemoteBuildCacheServer()
+    )
+    maybeExportVariableNotEmpty(
+        'DEVELOCITY_INJECTION_REMOTE_BUILD_CACHE_PATH',
+        config.getDevelocityRemoteBuildCachePath()
+    )
+    maybeExportVariableNotEmpty(
+        'DEVELOCITY_INJECTION_REMOTE_BUILD_CACHE_ALLOW_INSECURE_PROTOCOL',
+        config.getDevelocityRemoteBuildCacheAllowInsecureProtocol()
+    )
+    maybeExportVariableNotEmpty(
+        'DEVELOCITY_INJECTION_REMOTE_BUILD_CACHE_ALLOW_UNTRUSTED_SERVER',
+        config.getDevelocityRemoteBuildCacheAllowUntrustedServer()
+    )
+    maybeExportVariableNotEmpty(
+        'DEVELOCITY_INJECTION_LOCAL_BUILD_CACHE_ENABLED',
+        config.getDevelocityLocalBuildCacheEnabled()
+    )
+    maybeExportVariableNotEmpty(
+        'DEVELOCITY_INJECTION_LOCAL_BUILD_CACHE_PUSH',
+        config.getDevelocityLocalBuildCachePush()
+    )
 
     // If build-scan-publish is enabled, ensure the environment variables are set
     // The DEVELOCITY_PLUGIN_VERSION and DEVELOCITY_CCUD_PLUGIN_VERSION are set to the latest versions
     // except if they are defined in the configuration
     if (config.getBuildScanPublishEnabled()) {
         maybeExportVariable('DEVELOCITY_INJECTION_ENABLED', 'true')
+<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
         maybeExportVariable('DEVELOCITY_INJECTION_DEVELOCITY_PLUGIN_VERSION', '4.2.2')
+=======
+        maybeExportVariable('DEVELOCITY_INJECTION_DEVELOCITY_PLUGIN_VERSION', '4.6.2')
+>>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
         maybeExportVariable('DEVELOCITY_INJECTION_CCUD_PLUGIN_VERSION', '2.1')
-        maybeExportVariable('DEVELOCITY_INJECTION_TERMS_OF_USE_URL', config.getBuildScanTermsOfUseUrl())
-        maybeExportVariable('DEVELOCITY_INJECTION_TERMS_OF_USE_AGREE', config.getBuildScanTermsOfUseAgree())
+        maybeExportVariable('DEVELOCITY_INJECTION_TERMS_OF_USE_URL', config.getTermsOfUseUrl())
+        maybeExportVariable('DEVELOCITY_INJECTION_TERMS_OF_USE_AGREE', config.getTermsOfUseAgree())
     }
-
-    return setupToken(
-        config.getDevelocityAccessKey(),
-        config.getDevelocityAllowUntrustedServer(),
-        config.getDevelocityTokenExpiry()
-    )
 }
 
 function maybeExportVariable(variableName: string, value: unknown): void {

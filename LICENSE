@@ -1,3 +1,18 @@
+<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
+=======
+Note on Repository Contents:
+
+The software in this repository is primarily licensed under the MIT License (see below).
+However, this repository includes a vendor-included component, 'gradle-actions-caching',
+which is Proprietary and distributed under a different license: 
+see licenses/gradle-actions-caching-license.txt.
+
+For a detailed breakdown of which components are Open Source (MIT) and which are
+Proprietary, please refer to DISTRIBUTION.md and NOTICE.
+
+-------------------------------------------------------------------------
+
+>>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
 The MIT License (MIT)
 
 Copyright (c) 2023 Gradle Inc.

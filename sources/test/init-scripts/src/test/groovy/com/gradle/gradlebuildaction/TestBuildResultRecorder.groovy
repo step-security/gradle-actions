@@ -248,7 +248,11 @@ task expectFailure {
         when:
         settingsFile.text = """
             plugins {
+<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
                 id 'com.gradle.develocity' version '4.2.2' apply(false)
+=======
+                id 'com.gradle.develocity' version '4.6.2' apply(false)
+>>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
             }
             gradle.settingsEvaluated {
                 apply plugin: 'com.gradle.develocity'

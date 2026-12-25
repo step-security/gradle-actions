@@ -1,3 +1,5 @@
+[![StepSecurity Maintained Action](https://raw.githubusercontent.com/step-security/maintained-actions-assets/main/assets/maintained-action-banner.png)](https://docs.stepsecurity.io/actions/stepsecurity-maintained-actions)
+
 ## The `dependency-submission` action
 
 Generates and submits a dependency graph for a Gradle project, allowing GitHub to alert about reported vulnerabilities in your project dependencies.
@@ -29,7 +31,7 @@ jobs:
         distribution: 'temurin'
         java-version: 17
     - name: Generate and submit dependency graph
-      uses: step-security/gradle-actions/dependency-submission@v5
+      uses: gradle/actions/dependency-submission@v6
 ```
 
 See the [full action documentation](../docs/dependency-submission.md) for more advanced usage scenarios.

@@ -56,7 +56,7 @@ jobs:
       with:
         cache-read-only: false # For testing, allow writing cache entries on non-default branches
     - name: Build using Gradle wrapper
-      working-directory: .github/workflow-samples/java-toolchain
+      working-directory: workflow-samples/java-toolchain
       run: ./gradlew test --info
 
   # Test that the gradle-user-home cache will cache the toolchain, by running build with --offline
@@ -96,5 +96,5 @@ jobs:
       with:
         cache-read-only: true
     - name: Execute Gradle build with --offline
-      working-directory: .github/workflow-samples/java-toolchain
+      working-directory: workflow-samples/java-toolchain
       run: ./gradlew test --info --offline

@@ -41,7 +41,7 @@ jobs:
         dependency-graph: generate-and-upload
     - name: Run gradle build
       run: ./gradlew build
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
 
   dependency-graph-groovy-submit:
     permissions:
@@ -87,7 +87,7 @@ jobs:
         dependency-graph: generate-and-submit
     - name: Run gradle build
       run: ./gradlew build
-      working-directory: .github/workflow-samples/kotlin-dsl
+      working-directory: workflow-samples/kotlin-dsl
 
   dependency-graph-multiple-builds:
     permissions:
@@ -110,13 +110,13 @@ jobs:
         dependency-graph: generate-and-submit
     - id: gradle-assemble
       run: ./gradlew assemble
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
     - id: gradle-build
       run: ./gradlew build
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
     - id: gradle-build-again
       run: ./gradlew build
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
     - name: Check generated dependency graphs
       shell: bash
       run: |
@@ -158,7 +158,7 @@ jobs:
         dependency-graph: generate-and-submit
     - id: config-cache-store
       run: ./gradlew assemble --configuration-cache
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
     - name: Check and delete generated dependency graph
       shell: bash
       run: |
@@ -169,7 +169,7 @@ jobs:
         rm ${{ steps.config-cache-store.outputs.dependency-graph-file }}
     - id: config-cache-reuse
       run: ./gradlew assemble --configuration-cache
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
     - name: Check no dependency graph is generated
       shell: bash
       run: |
@@ -201,7 +201,7 @@ jobs:
     - name: Run gradle build
       id: gradle-build
       run: ./gradlew build
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
 
   dependency-graph-generate-submit-and-upload-check:
     needs: [dependency-graph-generate-submit-and-upload]

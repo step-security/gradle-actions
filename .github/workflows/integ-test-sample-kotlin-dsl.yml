@@ -44,7 +44,7 @@ jobs:
       with:
         cache-read-only: false # For testing, allow writing cache entries on non-default branches
     - name: Build kotlin-dsl project
-      working-directory: .github/workflow-samples/kotlin-dsl
+      working-directory: workflow-samples/kotlin-dsl
       run: ./gradlew build
 
   sample-kotlin-dsl-verify-build:
@@ -71,5 +71,5 @@ jobs:
       with:
         cache-read-only: true
     - name: Build kotlin-dsl project
-      working-directory: .github/workflow-samples/kotlin-dsl
+      working-directory: workflow-samples/kotlin-dsl
       run: ./gradlew build --offline
