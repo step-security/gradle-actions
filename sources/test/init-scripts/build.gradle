@@ -14,13 +14,22 @@ repositories {
 
 dependencies {
     testImplementation gradleTestKit()
+<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
     testImplementation 'org.spockframework:spock-core:2.3-groovy-4.0'
     testImplementation('org.spockframework:spock-junit4:2.3-groovy-4.0')
+=======
+    testImplementation 'org.spockframework:spock-core:2.5-groovy-4.0'
+    testImplementation('org.spockframework:spock-junit4:2.5-groovy-4.0')
+>>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
 
     testImplementation ('io.ratpack:ratpack-groovy-test:1.9.0') {
         exclude group: 'org.codehaus.groovy', module: 'groovy-all'
     }
+<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
     testImplementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-smile:2.20.1'
+=======
+    testImplementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-smile:2.23.0'
+>>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

@@ -1,0 +1,15 @@
+plugins {
+<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec:.github/workflow-samples/no-wrapper-gradle-5/build.gradle
+    id "com.gradle.develocity" version "4.2.2" 
+=======
+    id "com.gradle.develocity" version "4.6.2"
+>>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6:workflow-samples/no-wrapper-gradle-5/build.gradle
+}
+
+develocity {
+    buildScan {
+        termsOfUseUrl = "https://gradle.com/help/legal-terms-of-use"
+        termsOfUseAgree = "yes"
+        uploadInBackground = false
+    }
+}

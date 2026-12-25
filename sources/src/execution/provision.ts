@@ -1,17 +1,21 @@
 import * as fs from 'fs'
 import * as os from 'os'
 import * as path from 'path'
-import * as httpm from '@actions/http-client'
 import * as core from '@actions/core'
 import * as cache from '@actions/cache'
 import * as toolCache from '@actions/tool-cache'
 
-import {determineGradleVersion, findGradleExecutableOnPath, versionIsAtLeast} from './gradle'
+import {determineGradleVersion, findGradleExecutableOnPath} from './gradle'
 import * as gradlew from './gradlew'
-import {handleCacheFailure} from '../caching/cache-utils'
 import {CacheConfig} from '../configuration'
+import {createHttpClient, getCompressed} from '../request-context'
+import {sha256File} from '../verification/hash'
+import gradleChecksums from '../verification/gradle-checksums.json'
 
 const gradleVersionsBaseUrl = 'https://services.gradle.org/versions'
+
+/** The checksums of the distributions of the Gradle versions known when this action was built. */
+const KNOWN_DISTRIBUTION_CHECKSUMS = new Map(gradleChecksums.map(entry => [entry.version, entry.distributionChecksum]))
 
 /**
  * Install any configured version of Gradle, adding the executable to the PATH.
@@ -36,7 +40,7 @@ async function installGradle(version: string): Promise<string> {
     return installGradleVersion(versionInfo)
 }
 
-async function resolveGradleVersion(version: string): Promise<GradleVersionInfo> {
+export async function resolveGradleVersion(version: string): Promise<GradleVersionInfo> {
     switch (version) {
         case 'current':
             return gradleCurrent()
@@ -75,12 +79,70 @@ async function gradleReleaseNightly(): Promise<GradleVersionInfo> {
     return await gradleVersionDeclaration(`${gradleVersionsBaseUrl}/release-nightly`)
 }
 
+/**
+ * Resolves an exact Gradle version without downloading the list of all versions:
+ * every distribution is published at a URL derived from its version.
+ * A version unknown when this action was built is confirmed by its published checksum.
+ * Only if that is not found is the list of all versions consulted, in case the distribution is published elsewhere.
+ */
 async function gradleRelease(version: string): Promise<GradleVersionInfo> {
+    const downloadUrl = distributionUrl(version)
+    const checksum = KNOWN_DISTRIBUTION_CHECKSUMS.get(version) ?? (await fetchDistributionChecksum(downloadUrl))
+    if (checksum !== undefined) {
+        return {version, downloadUrl, checksum}
+    }
+
     const versionInfo = await findGradleVersionDeclaration(version)
     if (!versionInfo) {
         throw new Error(`Gradle version ${version} does not exist`)
     }
     return versionInfo
+}
+
+function distributionUrl(version: string): string {
+    // Snapshot versions end with a timestamp, e.g. 9.10.0-20261210013827+0000
+    const repository = /-\d{14}\+\d{4}$/.test(version) ? 'distributions-snapshots' : 'distributions'
+    return `https://services.gradle.org/${repository}/gradle-${version}-bin.zip`
+}
+
+/**
+ * Fetches the published checksum of a distribution, or undefined if no checksum is published for it.
+ * The checksum is returned as published: it is only checked when the distribution is verified.
+ */
+async function fetchDistributionChecksum(downloadUrl: string): Promise<string | undefined> {
+    const checksumUrl = `${downloadUrl}.sha256`
+    const response = await getCompressed(createHttpClient('gradle-version-lookup'), checksumUrl)
+    if (response.statusCode === 404) {
+        return undefined
+    }
+    if (response.statusCode !== 200) {
+        throw new Error(
+            `Could not fetch the checksum of ${downloadUrl}: HTTP ${response.statusCode} for ${checksumUrl}`
+        )
+    }
+    return response.body.trim().split(/\s+/)[0]
+}
+
+/**
+ * The SHA-256 checksum to verify a distribution against, or undefined if the published checksum is not a SHA-256 hex digest.
+ * Bundled checksums always are; any other can only come from a change to the published checksums,
+ * which must not fail every build that provisions Gradle.
+ */
+function expectedChecksum(published: unknown): string | undefined {
+    if (typeof published !== 'string') {
+        return undefined
+    }
+    const checksum = published.trim().toLowerCase()
+    return /^[0-9a-f]{64}$/.test(checksum) ? checksum : undefined
+}
+
+/** The SHA-256 checksum of a file that does not match the expected checksum, or undefined if it matches or cannot be verified. */
+async function mismatchedChecksum(file: string, expected: string | undefined): Promise<string | undefined> {
+    if (!expected) {
+        return undefined
+    }
+    const actual = await sha256File(file)
+    return actual === expected ? undefined : actual
 }
 
 async function gradleVersionDeclaration(url: string): Promise<GradleVersionInfo> {
@@ -109,34 +171,6 @@ async function installGradleVersion(versionInfo: GradleVersionInfo): Promise<str
     })
 }
 
-/**
- * Find (or install) a Gradle executable that meets the specified version requirement.
- * The Gradle version on PATH and all candidates are first checked for version compatibility.
- * If no existing Gradle version meets the requirement, the required version is installed.
- * @return Gradle executable with at least the required version.
- */
-export async function provisionGradleWithVersionAtLeast(
-    minimumVersion: string,
-    candidates: string[] = []
-): Promise<string> {
-    const gradleOnPath = await findGradleExecutableOnPath()
-    const allCandidates = gradleOnPath ? [gradleOnPath, ...candidates] : candidates
-
-    return core.group(`Provision Gradle >= ${minimumVersion}`, async () => {
-        for (const candidate of allCandidates) {
-            const candidateVersion = await determineGradleVersion(candidate)
-            if (candidateVersion && versionIsAtLeast(candidateVersion, minimumVersion)) {
-                core.info(
-                    `Gradle version ${candidateVersion} is available at ${candidate} and >= ${minimumVersion}. Not installing.`
-                )
-                return candidate
-            }
-        }
-
-        return locateGradleAndDownloadIfRequired(await gradleRelease(minimumVersion))
-    })
-}
-
 async function locateGradleAndDownloadIfRequired(versionInfo: GradleVersionInfo): Promise<string> {
     const installsDir = path.join(getProvisionDir(), 'installs')
     const installDir = path.join(installsDir, `gradle-${versionInfo.version}`)
@@ -156,13 +190,20 @@ async function locateGradleAndDownloadIfRequired(versionInfo: GradleVersionInfo)
     return executable
 }
 
-async function downloadAndCacheGradleDistribution(versionInfo: GradleVersionInfo): Promise<string> {
+export async function downloadAndCacheGradleDistribution(versionInfo: GradleVersionInfo): Promise<string> {
     const downloadPath = path.join(getProvisionDir(), `downloads/gradle-${versionInfo.version}-bin.zip`)
+    const published = versionInfo.checksum ?? (await fetchDistributionChecksum(versionInfo.downloadUrl))
+    const checksum = expectedChecksum(published)
+    if (!checksum) {
+        core.warning(
+            `The Gradle ${versionInfo.version} distribution will not be verified: ${published === undefined ? 'no checksum is published for it' : 'its published checksum is not a SHA-256 checksum'}`
+        )
+    }
 
     // TODO: Convert this to a class and inject config
     const cacheConfig = new CacheConfig()
     if (cacheConfig.isCacheDisabled()) {
-        await downloadGradleDistribution(versionInfo, downloadPath)
+        await downloadGradleDistribution(versionInfo, downloadPath, checksum)
         return downloadPath
     }
 
@@ -170,15 +211,23 @@ async function downloadAndCacheGradleDistribution(versionInfo: GradleVersionInfo
     try {
         const restoreKey = await cache.restoreCache([downloadPath], cacheKey)
         if (restoreKey) {
-            core.info(`Restored Gradle distribution ${cacheKey} from cache to ${downloadPath}`)
-            return downloadPath
+            const mismatch = await mismatchedChecksum(downloadPath, checksum)
+            if (mismatch === undefined) {
+                core.info(`Restored Gradle distribution ${cacheKey} from cache to ${downloadPath}`)
+                return downloadPath
+            }
+            // The cache entry cannot be replaced: every job using it will download the distribution instead
+            core.warning(
+                `Ignoring Gradle distribution ${cacheKey} restored from cache: its checksum ${mismatch} does not match the expected ${checksum}`
+            )
+            fs.rmSync(downloadPath, {force: true})
         }
     } catch (error) {
         handleCacheFailure(error, `Restore Gradle distribution ${versionInfo.version} failed`)
     }
 
     core.info(`Gradle distribution ${versionInfo.version} not found in cache. Will download.`)
-    await downloadGradleDistribution(versionInfo, downloadPath)
+    await downloadGradleDistribution(versionInfo, downloadPath, checksum)
 
     if (!cacheConfig.isCacheReadOnly()) {
         try {
@@ -195,9 +244,44 @@ function getProvisionDir(): string {
     return path.join(tmpDir, `.gradle-actions/gradle-installations`)
 }
 
-async function downloadGradleDistribution(versionInfo: GradleVersionInfo, downloadPath: string): Promise<void> {
-    await toolCache.downloadTool(versionInfo.downloadUrl, downloadPath)
-    core.info(`Downloaded ${versionInfo.downloadUrl} to ${downloadPath} (size ${fs.statSync(downloadPath).size})`)
+async function downloadGradleDistribution(
+    versionInfo: GradleVersionInfo,
+    downloadPath: string,
+    checksum: string | undefined
+): Promise<void> {
+    const downloadUrl = await downloadDistribution(versionInfo, downloadPath)
+    const mismatch = await mismatchedChecksum(downloadPath, checksum)
+    if (mismatch !== undefined) {
+        fs.rmSync(downloadPath, {force: true})
+        throw new Error(
+            `The checksum ${mismatch} of ${downloadUrl} does not match the expected ${checksum}: the download may be corrupt or tampered with`
+        )
+    }
+    core.info(
+        `Downloaded ${checksum ? 'and verified ' : ''}${downloadUrl} to ${downloadPath} (size ${fs.statSync(downloadPath).size})`
+    )
+}
+
+/**
+ * Downloads a distribution, returning the URL it was downloaded from.
+ * If it is not found at the expected URL, it is downloaded from the URL listed for its version, should that differ.
+ */
+async function downloadDistribution(versionInfo: GradleVersionInfo, downloadPath: string): Promise<string> {
+    try {
+        await toolCache.downloadTool(versionInfo.downloadUrl, downloadPath)
+        return versionInfo.downloadUrl
+    } catch (error) {
+        if ((error as {httpStatusCode?: number}).httpStatusCode !== 404) {
+            throw error
+        }
+        const listed = await findGradleVersionDeclaration(versionInfo.version)
+        if (!listed?.downloadUrl || listed.downloadUrl === versionInfo.downloadUrl) {
+            throw error
+        }
+        core.info(`${versionInfo.downloadUrl} was not found: downloading ${listed.downloadUrl} instead`)
+        await toolCache.downloadTool(listed.downloadUrl, downloadPath)
+        return listed.downloadUrl
+    }
 }
 
 function executableFrom(installDir: string): string {
@@ -213,12 +297,36 @@ async function httpGetGradleVersions(url: string): Promise<GradleVersionInfo[]> 
 }
 
 async function httpGetString(url: string): Promise<string> {
+<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
     const httpClient = new httpm.HttpClient('step-security/gradle-actions')
     const response = await httpClient.get(url)
     return response.readBody()
+=======
+    const response = await getCompressed(createHttpClient('gradle-version-lookup'), url)
+    return response.body
+>>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
 }
 
-interface GradleVersionInfo {
+export interface GradleVersionInfo {
     version: string
     downloadUrl: string
+    /** The checksum of the distribution as published, when known: a SHA-256 hex digest for all versions so far. */
+    checksum?: string
+}
+
+function handleCacheFailure(error: unknown, message: string): void {
+    if (error instanceof cache.ValidationError) {
+        // Fail on cache validation errors
+        throw error
+    }
+    if (error instanceof cache.ReserveCacheError) {
+        // Reserve cache errors are expected if the artifact has been previously cached
+        core.info(`${message}: ${error}`)
+    } else {
+        // Warn on all other errors
+        core.warning(`${message}: ${error}`)
+        if (error instanceof Error && error.stack) {
+            core.info(error.stack)
+        }
+    }
 }

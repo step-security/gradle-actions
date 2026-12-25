@@ -53,7 +53,7 @@ jobs:
             caches/build-cache-*
             caches/*/executionHistory
     - name: Build using Gradle wrapper
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
       run: ./gradlew test
 
   # Test that the gradle-user-home cache will cache dependencies, by running build with --offline
@@ -88,7 +88,7 @@ jobs:
             caches/*/executionHistory
         cache-read-only: true
     - name: Execute Gradle build with --offline
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
       run: ./gradlew test --offline
 
   # Test that build scans are captured when caching is explicitly disabled
@@ -116,11 +116,11 @@ jobs:
         cache-disabled: true
     - name: Build using Gradle wrapper
       id: gradle
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
       run: ./gradlew help
     - name: Check Build Scan url is captured
       if: ${{ !steps.gradle.outputs.build-scan-url }}
-      uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         script: |
           core.setFailed('No Build Scan detected')
@@ -145,11 +145,35 @@ jobs:
       uses: ./setup-gradle
     - name: Build using Gradle wrapper
       id: gradle
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
       run: ./gradlew help
     - name: Check Build Scan url is captured
       if: ${{ !steps.gradle.outputs.build-scan-url }}
-      uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      with:
+        script: |
+          core.setFailed('No Build Scan detected')
+
+  # Test that build scans are captured when caching is external
+  caching-config-cache-provider-external:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout sources
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Initialize integ-test
+      uses: ./.github/actions/init-integ-test
+
+    - name: Setup Gradle
+      uses: ./setup-gradle
+      with:
+        cache-provider: external
+    - name: Build using Gradle wrapper
+      id: gradle
+      working-directory: workflow-samples/groovy-dsl
+      run: ./gradlew help
+    - name: Check Build Scan url is captured
+      if: ${{ !steps.gradle.outputs.build-scan-url }}
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
       with:
         script: |
           core.setFailed('No Build Scan detected')
@@ -180,7 +204,7 @@ jobs:
       with:
         cache-write-only: true
     - name: Build using Gradle wrapper
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
       run: ./gradlew test
 
   caching-config-verify-write-only:
@@ -209,6 +233,6 @@ jobs:
       with:
         cache-read-only: true
     - name: Execute Gradle build with --offline
-      working-directory: .github/workflow-samples/groovy-dsl
+      working-directory: workflow-samples/groovy-dsl
       run: ./gradlew test --offline
 
