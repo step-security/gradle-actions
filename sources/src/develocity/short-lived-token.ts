@@ -206,14 +206,9 @@ class ShortLivedTokenClient {
     maxRetries = 3
     retryInterval: number
 
-<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
-    constructor(develocityAllowUntrustedServer: boolean | undefined) {
-        this.httpc = new httpm.HttpClient('step-security/gradle-actions/setup-gradle', undefined, {
-=======
     constructor(develocityAllowUntrustedServer: boolean | undefined, retryInterval = 1000) {
         this.retryInterval = retryInterval
         this.httpc = createHttpClient('develocity-token', {
->>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
             ignoreSslError: develocityAllowUntrustedServer
         })
     }

@@ -297,14 +297,8 @@ async function httpGetGradleVersions(url: string): Promise<GradleVersionInfo[]> 
 }
 
 async function httpGetString(url: string): Promise<string> {
-<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
-    const httpClient = new httpm.HttpClient('step-security/gradle-actions')
-    const response = await httpClient.get(url)
-    return response.readBody()
-=======
     const response = await getCompressed(createHttpClient('gradle-version-lookup'), url)
     return response.body
->>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
 }
 
 export interface GradleVersionInfo {

@@ -16,11 +16,7 @@ import java.nio.file.Files
 import java.util.zip.GZIPOutputStream
 
 class BaseInitScriptTest extends Specification {
-<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
-    static final String DEVELOCITY_PLUGIN_VERSION = '4.2.2'
-=======
     static final String DEVELOCITY_PLUGIN_VERSION = '4.6.2'
->>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
     static final String CCUD_PLUGIN_VERSION = '2.1'
 
     static final TestGradleVersion GRADLE_3_X = new TestGradleVersion(GradleVersion.version('3.5.1'), 7, 9)

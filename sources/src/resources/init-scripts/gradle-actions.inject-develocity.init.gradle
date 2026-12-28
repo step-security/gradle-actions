@@ -1,10 +1,6 @@
 /*
  * Initscript for injection of Develocity into Gradle builds.
-<<<<<<< e6c7cb5bb2943170165c332b33a062f4f2576bec
- * Version: 2.0
-=======
  * Version: 2.1
->>>>>>> 0efe712be14d40859538b7477e80c9796f17f5b6
  */
 
 import org.gradle.util.GradleVersion
