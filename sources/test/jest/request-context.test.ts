@@ -23,14 +23,14 @@ afterEach(() => {
 
 describe('userAgent', () => {
     test('names the version, the action and the purpose', () => {
-        process.env['GRADLE_ACTION_ID'] = 'gradle/actions/dependency-submission'
+        process.env['GRADLE_ACTION_ID'] = 'step-security/gradle-actions/dependency-submission'
         expect(userAgent('gradle-version-lookup')).toBe(
-            `gradle/actions/dependency-submission@v${ACTIONS_VERSION} (gradle-version-lookup)`
+            `step-security/gradle-actions/dependency-submission@v${ACTIONS_VERSION} (gradle-version-lookup)`
         )
     })
 
     test('names an unknown action when no action has started', () => {
-        expect(userAgent('develocity-token')).toBe(`gradle/actions@v${ACTIONS_VERSION} (develocity-token)`)
+        expect(userAgent('develocity-token')).toBe(`step-security/gradle-actions@v${ACTIONS_VERSION} (develocity-token)`)
     })
 
     test('uses the version from package.json', () => {

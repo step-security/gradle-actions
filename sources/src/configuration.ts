@@ -171,9 +171,9 @@ export class CacheConfig {
         const val = core.getInput('cache-provider')
         switch (val.toLowerCase().trim()) {
             case 'basic':
+            case '':
                 return CacheProvider.Basic
             case 'enhanced':
-            case '':
                 return CacheProvider.Enhanced
             case 'external':
                 return CacheProvider.External

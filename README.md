@@ -4,14 +4,13 @@
 
 This repository contains a set of GitHub Actions that are useful for building Gradle projects on GitHub.
 
-> [!NOTE]
-> ### ⚡️ Choice of caching providers in v6
-> To provide the fastest possible build experience this action includes **Enhanced Caching** via `gradle-actions-caching`, an optimized provider powered by proprietary technology. This feature is **free for all public repositories** and is currently available as a **Free Preview** for private repositories. 
+> [!IMPORTANT]
+> ### Important difference from upstream Gradle Actions v6
+> Starting with v6, upstream Gradle Actions includes a proprietary Enhanced Caching library. To preserve transparency and independent security review, StepSecurity Maintained Gradle Actions uses the MIT-licensed Basic Caching implementation only.
 >
-> **Prefer a 100% Open Source (MIT) path?**
-> We also provide a **Basic Caching** provider as a thin wrapper over `actions/cache`. This provider is **free for all repositories** (public and private) and can be enabled at any time by setting `cache-provider: basic`.
+> Enhanced Caching is unavailable in this maintained version. Users who require Enhanced Caching should use the upstream Gradle action, subject to their organization's security policies and Gradle's licensing terms.
 >
-> For a full breakdown of the components, usage tiers, and our **Safe Harbor** data privacy commitment, see our [Distribution & Licensing Guide](./DISTRIBUTION.md).
+> This action defaults to `cache-provider: basic`. Explicitly setting `cache-provider: enhanced` fails the build with an error explaining that Enhanced Caching is unavailable.
 
 ## The `setup-gradle` action
 
@@ -41,7 +40,7 @@ jobs:
         distribution: 'temurin'
         java-version: 17
     - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v6
+      uses: step-security/gradle-actions/setup-gradle@v6
     - name: Build with Gradle
       run: ./gradlew build
 ```
@@ -79,7 +78,7 @@ jobs:
         distribution: 'temurin'
         java-version: 17
     - name: Generate and submit dependency graph
-      uses: gradle/actions/dependency-submission@v6
+      uses: step-security/gradle-actions/dependency-submission@v6
 ```
 
 See the [full action documentation](docs/dependency-submission.md) for more advanced usage scenarios.
@@ -103,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: gradle/actions/wrapper-validation@v6
+      - uses: step-security/gradle-actions/wrapper-validation@v6
 ```
 
 See the [full action documentation](docs/wrapper-validation.md) for more advanced usage scenarios.

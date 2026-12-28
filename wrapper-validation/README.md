@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: gradle/actions/wrapper-validation@v6
+      - uses: step-security/gradle-actions/wrapper-validation@v6
 ```
 
 See the [full action documentation](../docs/wrapper-validation.md) for more advanced usage scenarios.

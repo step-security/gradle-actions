@@ -44,7 +44,7 @@ We created an example [Homoglyph attack PR here](https://github.com/JLLeitschuh/
 Simply add this action to your workflow **after** having checked out your source tree and **before** running any Gradle build:
 
 ```yaml
-uses: gradle/actions/wrapper-validation@v6
+uses: step-security/gradle-actions/wrapper-validation@v6
 ```
 
 This action step should precede any step using `gradle/gradle-build-action` or `step-security/gradle-actions/setup-gradle`.
@@ -67,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: gradle/actions/wrapper-validation@v6
+      - uses: step-security/gradle-actions/wrapper-validation@v6
 ```
 
 ### Allow specific checksums
@@ -76,7 +76,7 @@ If you trust a `gradle-wrapper.jar` that the action does not recognise, you can 
 Multiple checksums are separated by commas.
 
 ```yaml
-uses: gradle/actions/wrapper-validation@v6
+uses: step-security/gradle-actions/wrapper-validation@v6
 with:
   allow-checksums: <sha256-checksum-of-the-wrapper-jar>
 ```

@@ -3,7 +3,6 @@ import {describe, expect, it} from '@jest/globals'
 import {CacheReport} from '../../src/cache-service'
 import {renderCachingReport} from '../../src/caching-report'
 
-const ENHANCED = {kind: 'enhanced'} as const
 const BASIC = {kind: 'basic'} as const
 
 function entry(overrides: Partial<CacheReport['entries'][number]> = {}): CacheReport['entries'][number] {
@@ -23,14 +22,13 @@ function entry(overrides: Partial<CacheReport['entries'][number]> = {}): CacheRe
 }
 
 describe('renderCachingReport', () => {
-    it('renders an enhanced read-only report with heading, note and details', () => {
+    it('renders a read-only report with heading, note and details', () => {
         const report: CacheReport = {status: 'read-only', cleanup: 'disabled-readonly', entries: [entry()]}
-        const md = renderCachingReport(report, ENHANCED)
+        const md = renderCachingReport(report, BASIC)
 
-        expect(md).toContain('<h4>Gradle State Caching - ⚡ Enhanced (read-only)</h4>')
-        expect(md).toContain('[Enhanced Caching]')
-        expect(md).toContain('`gradle-actions-caching`')
-        expect(md).toContain('DISTRIBUTION.md')
+        expect(md).toContain('<h4>Gradle State Caching - 🛡️ Basic (read-only)</h4>')
+        expect(md).toContain('[Basic Caching]')
+        expect(md).not.toContain('gradle-actions-caching')
         expect(md).toContain('<details>')
         expect(md).toContain('<summary>Entries: 1 restored (1Mb), 1 saved (1Mb) - Expand for more details</summary>')
         // status message moves inside the details expando
@@ -39,11 +37,11 @@ describe('renderCachingReport', () => {
         expect(md).not.toContain('Cache cleanup')
     })
 
-    it('renders an enhanced enabled report with status and cleanup inside the details', () => {
+    it('renders an enabled report with status and cleanup inside the details', () => {
         const report: CacheReport = {status: 'enabled', cleanup: 'enabled', entries: [entry()]}
-        const md = renderCachingReport(report, ENHANCED)
+        const md = renderCachingReport(report, BASIC)
 
-        expect(md).toContain('<h4>Gradle State Caching - ⚡ Enhanced</h4>')
+        expect(md).toContain('<h4>Gradle State Caching - 🛡️ Basic</h4>')
         // status and cleanup messages are within the expando, after the summary
         const detailsBody = md.slice(md.indexOf('</summary>'))
         expect(detailsBody).toContain('Cache was enabled')
@@ -52,7 +50,7 @@ describe('renderCachingReport', () => {
         expect(md).toContain('Entries Restored')
     })
 
-    it('renders a basic report with the upgrade note and no metrics table', () => {
+    it('renders a report without size/time data and no metrics table', () => {
         const report: CacheReport = {
             status: 'read-only',
             entries: [
@@ -70,8 +68,7 @@ describe('renderCachingReport', () => {
 
         expect(md).toContain('<h4>Gradle State Caching - 🛡️ Basic (read-only)</h4>')
         expect(md).toContain('[Basic Caching]')
-        expect(md).toContain('[Enhanced Caching]')
-        // DISTRIBUTION.md is only referenced for the enhanced provider
+        expect(md).not.toContain('Enhanced')
         expect(md).not.toContain('DISTRIBUTION.md')
         // No size/time data, so the metrics table is omitted but the entry list remains
         expect(md).not.toContain('<table>')
@@ -86,7 +83,7 @@ describe('renderCachingReport', () => {
             projectCache: 'enabled',
             entries: [entry()]
         }
-        const md = renderCachingReport(report, ENHANCED)
+        const md = renderCachingReport(report, BASIC)
 
         const detailsBody = md.slice(md.indexOf('</summary>'))
         expect(detailsBody).toContain(
@@ -101,7 +98,7 @@ describe('renderCachingReport', () => {
             projectCache: 'not-enabled',
             entries: [entry()]
         }
-        const md = renderCachingReport(report, ENHANCED)
+        const md = renderCachingReport(report, BASIC)
 
         expect(md).not.toContain('Project state')
         expect(md).not.toContain('build-logic')
@@ -109,7 +106,7 @@ describe('renderCachingReport', () => {
 
     it('omits the project-cache line when the status is absent', () => {
         const report: CacheReport = {status: 'enabled', cleanup: 'enabled', entries: [entry()]}
-        const md = renderCachingReport(report, ENHANCED)
+        const md = renderCachingReport(report, BASIC)
 
         expect(md).not.toContain('Project state')
     })
@@ -126,7 +123,7 @@ describe('renderCachingReport', () => {
 
     it('renders a compact skipped report for a pre-existing Gradle User Home', () => {
         const report: CacheReport = {status: 'disabled-existing-home', entries: []}
-        const md = renderCachingReport(report, ENHANCED)
+        const md = renderCachingReport(report, BASIC)
 
         expect(md).toContain('<h4>Gradle State Caching - Skipped</h4>')
         expect(md).toContain('pre-existing Gradle User Home')
@@ -137,7 +134,7 @@ describe('renderCachingReport', () => {
 
     it('renders an unavailable report compactly', () => {
         const report: CacheReport = {status: 'not-available', entries: []}
-        const md = renderCachingReport(report, ENHANCED)
+        const md = renderCachingReport(report, BASIC)
 
         expect(md).toContain('<h4>Gradle State Caching - Unavailable</h4>')
         expect(md).not.toContain('<details>')

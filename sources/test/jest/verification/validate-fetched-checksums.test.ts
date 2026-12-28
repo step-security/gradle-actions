@@ -273,7 +273,7 @@ describe('identifying the request', () => {
     const env: Record<string, string | undefined> = {
         // Set on GitHub-hosted runners: @actions/http-client then appends it to the user agent
         ACTIONS_ORCHESTRATION_ID: undefined,
-        GRADLE_ACTION_ID: 'gradle/actions/setup-gradle'
+        GRADLE_ACTION_ID: 'step-security/gradle-actions/setup-gradle'
     }
     const savedEnv: Record<string, string | undefined> = {}
 
@@ -296,7 +296,7 @@ describe('identifying the request', () => {
         const wrapper = createWrapper('project')
         const scope = nock(SERVICES, {
             reqheaders: {
-                'user-agent': /^gradle\/actions\/setup-gradle@v\d+\.\d+\.\d+\S* \(wrapper-validation\)$/,
+                'user-agent': /^step-security\/gradle-actions\/setup-gradle@v\d+\.\d+\.\d+\S* \(wrapper-validation\)$/,
                 'accept-encoding': 'gzip'
             }
         })

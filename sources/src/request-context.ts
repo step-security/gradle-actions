@@ -5,7 +5,7 @@ import {getActionId} from './configuration'
 import packageJson from '../package.json'
 
 /**
- * The version of gradle/actions, as set in package.json at release time and bundled into the distribution.
+ * The version of step-security/gradle-actions, as set in package.json at release time and bundled into the distribution.
  */
 export const ACTIONS_VERSION: string = packageJson.version
 
@@ -13,7 +13,7 @@ export const ACTIONS_VERSION: string = packageJson.version
 export type RequestPurpose = 'wrapper-validation' | 'gradle-version-lookup' | 'develocity-token'
 
 /**
- * Creates an HTTP client whose user agent names the version of gradle/actions, the action running and what the requests are for.
+ * Creates an HTTP client whose user agent names the version of step-security/gradle-actions, the action running and what the requests are for.
  * Create the client when it is needed: the action is only known once the action has started.
  */
 export function createHttpClient(
@@ -40,10 +40,10 @@ export async function getCompressed(
 }
 
 /**
- * The user agent, e.g. `gradle/actions/setup-gradle@v6.4.1 (wrapper-validation)`.
- * Before an action has started, the action is unknown: `gradle/actions@v6.4.1 (wrapper-validation)`.
+ * The user agent, e.g. `step-security/gradle-actions/setup-gradle@v6.4.1 (wrapper-validation)`.
+ * Before an action has started, the action is unknown: `step-security/gradle-actions@v6.4.1 (wrapper-validation)`.
  */
 export function userAgent(purpose: RequestPurpose): string {
-    const actionId = getActionId() ?? 'gradle/actions'
+    const actionId = getActionId() ?? 'step-security/gradle-actions'
     return `${actionId}@v${ACTIONS_VERSION} (${purpose})`
 }

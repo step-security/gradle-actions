@@ -32,6 +32,17 @@ describe('getCacheService selection logic', () => {
         expect(report.entries).toHaveLength(0)
     })
 
+    it('throws an actionable error when the enhanced provider is selected', async () => {
+        const {getCacheService} = await import('../../src/cache-service-loader')
+        const mockConfig = {
+            isCacheDisabled: () => false,
+            getCacheProvider: () => CacheProvider.Enhanced
+        } as unknown as CacheConfig
+
+        await expect(getCacheService(mockConfig)).rejects.toThrow(/not licensed to redistribute/)
+        await expect(getCacheService(mockConfig)).rejects.toThrow(/cache-provider: basic/)
+    })
+
     it('returns a BasicCacheService when cache-provider is basic', async () => {
         const {getCacheService} = await import('../../src/cache-service-loader')
         const mockConfig = {
@@ -119,16 +130,6 @@ describe('getCacheService selection logic', () => {
             } as unknown as CacheConfig
 
             expect(getProviderNote(mockConfig)).toEqual({kind: 'basic'})
-        })
-
-        it('returns enhanced note for the enhanced provider', async () => {
-            const {getProviderNote} = await import('../../src/cache-service-loader')
-            const mockConfig = {
-                isCacheDisabled: () => false,
-                getCacheProvider: () => CacheProvider.Enhanced
-            } as unknown as CacheConfig
-
-            expect(getProviderNote(mockConfig)).toEqual({kind: 'enhanced'})
         })
     })
 })

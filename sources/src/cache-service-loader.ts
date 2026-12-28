@@ -1,16 +1,22 @@
-import * as fs from 'fs'
-import * as path from 'path'
-import {pathToFileURL} from 'url'
-
 import {CacheConfig, CacheProvider} from './configuration'
 import {BasicCacheService} from './cache-service-basic'
 import {BuildResult} from './build-results'
 import {CacheOptions, CacheReport, CacheService, CacheStatus} from './cache-service'
 import {ProviderNote} from './caching-report'
 
-const ENHANCED_CACHE_MESSAGE = `Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.`
+const ENHANCED_CACHE_UNAVAILABLE_MESSAGE = `Gradle Actions v6 uses Enhanced Caching by default,
+which requires a proprietary Gradle library that StepSecurity
+is not licensed to redistribute.
 
-const BASIC_CACHE_MESSAGE = `Basic Caching: This build uses the basic open-source caching provider. For faster builds and advanced features, consider switching to the Enhanced Caching provider. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for details.`
+To continue using StepSecurity Maintained Gradle Actions,
+explicitly configure one of the following:
+
+  cache-provider: basic    # Use open-source caching
+  cache-disabled: true     # Disable caching
+
+Learn more: https://github.com/gradle/actions/blob/main/DISTRIBUTION.md`
+
+const BASIC_CACHE_MESSAGE = `Basic Caching: This build uses the basic open-source caching provider.`
 
 const EXTERNAL_CACHE_MESSAGE = `External Caching: Gradle User Home is managed by an external caching provider. This action will not restore or save Gradle User Home.`
 
@@ -46,8 +52,7 @@ export async function getCacheService(cacheConfig: CacheConfig): Promise<CacheSe
         return new BasicCacheService()
     }
 
-    logCacheMessage(ENHANCED_CACHE_MESSAGE)
-    return loadVendoredCacheService()
+    throw new Error(ENHANCED_CACHE_UNAVAILABLE_MESSAGE)
 }
 
 /**
@@ -58,24 +63,7 @@ export function getProviderNote(cacheConfig: CacheConfig): ProviderNote | undefi
     if (cacheConfig.isCacheDisabled() || cacheConfig.getCacheProvider() === CacheProvider.External) {
         return undefined
     }
-    return cacheConfig.getCacheProvider() === CacheProvider.Basic ? {kind: 'basic'} : {kind: 'enhanced'}
-}
-
-export async function loadVendoredCacheService(): Promise<CacheService> {
-    const vendoredLibraryPath = findVendoredLibraryPath()
-    const moduleUrl = pathToFileURL(vendoredLibraryPath).href
-    return (await import(moduleUrl)) as CacheService
-}
-
-function findVendoredLibraryPath(): string {
-    const moduleDir = import.meta.dirname
-    const absolutePath = path.resolve(moduleDir, '../../../sources/vendor/gradle-actions-caching/index.js')
-
-    if (fs.existsSync(absolutePath)) {
-        return absolutePath
-    }
-
-    throw new Error(`Unable to locate vendored cache library at ${absolutePath}.`)
+    return {kind: 'basic'}
 }
 
 export function logCacheMessage(message: string): void {

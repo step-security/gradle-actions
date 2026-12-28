@@ -1,14 +1,13 @@
 import {CacheCleanupStatus, CacheEntryReport, CacheReport, CacheStatus, ProjectCacheStatus} from './cache-service'
 
-const DOCS = 'https://github.com/gradle/actions/blob/main/docs/setup-gradle.md'
-const DISTRIBUTION = 'https://github.com/gradle/actions/blob/main/DISTRIBUTION.md'
+const DOCS = 'https://github.com/step-security/gradle-actions/blob/main/docs/setup-gradle.md'
 
 /**
- * Identifies the caching provider in use, so the report can attribute the cache
- * and surface the relevant terms-of-use / upgrade information.
+ * Identifies the caching provider in use, so the report can attribute the cache.
+ * Only the open-source basic provider is available in this maintained distribution.
  */
 export interface ProviderNote {
-    kind: 'enhanced' | 'basic'
+    kind: 'basic'
 }
 
 const STATUS_COPY: Record<CacheStatus, string> = {
@@ -74,8 +73,8 @@ function renderHeading(status: CacheStatus, providerNote?: ProviderNote): string
         return `<h4>Gradle State Caching - ${label}</h4>`
     }
 
-    const icon = providerNote?.kind === 'basic' ? '🛡️' : '⚡'
-    const provider = providerNote?.kind === 'basic' ? 'Basic' : 'Enhanced'
+    const icon = '🛡️'
+    const provider = 'Basic'
     const suffix = status === 'read-only' ? ' (read-only)' : status === 'write-only' ? ' (write-only)' : ''
     return `<h4>Gradle State Caching - ${icon} ${provider}${suffix}</h4>`
 }
@@ -93,10 +92,7 @@ function renderProviderNote(providerNote?: ProviderNote): string | undefined {
     if (!providerNote) {
         return undefined
     }
-    if (providerNote.kind === 'enhanced') {
-        return `**[Enhanced Caching](${DOCS}#enhanced-caching)** uses the proprietary \`gradle-actions-caching\` provider. See [DISTRIBUTION.md](${DISTRIBUTION}) for terms of use and opt-out instructions.`
-    }
-    return `**[Basic Caching](${DOCS}#basic-caching)** uses the basic open-source caching provider. For faster builds and advanced features, consider the **[Enhanced Caching](${DOCS}#enhanced-caching)** provider.`
+    return `**[Basic Caching](${DOCS}#basic-caching)** uses the basic open-source caching provider.`
 }
 
 function renderDetails(report: CacheReport): string {
