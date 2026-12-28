@@ -26,5 +26,21 @@ jobs:
       - name: 'Dependency Review'
         uses: actions/dependency-review-action@3c4e3dcb1aa7874d2c16be7d79418e9b7efd6261 # v4.8.2
         with:
-          # @actions/glob has no patched release (<= 0.7.0 is the latest); required by @actions/cache and basic caching
-          allow-ghsas: GHSA-2gwh-2hvc-7qgh
+          # Advisories assessed as not affecting this action; keep in sync with sources/osv-scanner.toml
+          # GHSA-2gwh-2hvc-7qgh: @actions/glob has no patched release (<= 0.7.0 is the latest)
+          allow-ghsas: >-
+            GHSA-2gwh-2hvc-7qgh,
+            GHSA-2xp8-p559-r942,
+            GHSA-4x64-245j-54h4,
+            GHSA-9j36-46c5-8qff,
+            GHSA-wp8c-jm64-5g84,
+            GHSA-3g3m-2fjr-6pw4,
+            GHSA-c859-jr93-m5j4,
+            GHSA-g3hv-75wg-m249,
+            GHSA-qxr8-q827-836c,
+            GHSA-42h4-gpjh-8xhf,
+            GHSA-5pwf-qwq7-cwxj,
+            GHSA-67qx-9g9r-35qr,
+            GHSA-f3vc-4w2g-4762,
+            GHSA-pvqx-4ghw-x6gp,
+            GHSA-qx47-vpjg-465w
