@@ -12,6 +12,7 @@ on:
 
 env:
   SKIP_DIST: ${{ inputs.skip-dist }}
+  GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX: wrapper-validation- # Avoid loading cache entries from other tests, that may have cached allowed wrapper checksums
 
 permissions:
   contents: read
@@ -108,7 +109,7 @@ jobs:
         # below to not accidentally inject code into shell script or break its syntax
         VALIDATION_FAILED: ${{ steps.action-test.outcome == 'failure' }}
         FAILED_WRAPPERS: ${{ steps.action-test.outputs.failed-wrapper }}
-        FAILED_WRAPPERS_MATCHES: ${{ steps.action-test.outputs.failed-wrapper == 'sources/test/jest/wrapper-validation/data/invalid/gradle-wrapper.jar|sources/test/jest/wrapper-validation/data/invalid/gradlе-wrapper.jar' }}
+        FAILED_WRAPPERS_MATCHES: ${{ steps.action-test.outputs.failed-wrapper == 'sources/test/jest/verification/data/invalid/gradle-wrapper.jar|sources/test/jest/verification/data/invalid/gradlе-wrapper.jar' }}
       shell: bash
       run: |
         if [ "$VALIDATION_FAILED" != "true" ] ; then
@@ -131,6 +132,13 @@ jobs:
 
     - name: Checkout sources
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        sparse-checkout: |
+          .github
+          dist
+          wrapper-validation
+          workflow-samples
+
     - name: Initialize integ-test
       uses: ./.github/actions/init-integ-test
 
@@ -138,10 +146,8 @@ jobs:
       id: action-test
       uses: ./wrapper-validation
       with:
-        # to allow the invalid wrapper jar present in test data
-        allow-checksums: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-        min-wrapper-count: 11
-      # Expected to fail; validated below
+        min-wrapper-count: 7
+      # There are only 6 wrappers in workflow-samples, so expected to fail
       continue-on-error: true
 
     - name: Check outcome

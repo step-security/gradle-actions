@@ -64,7 +64,7 @@ jobs:
         if: matrix.language == 'java'
         run: |
           # Build all Java/Gradle test samples
-          for sample_dir in .github/workflow-samples/*/; do
+          for sample_dir in workflow-samples/*/; do
             if [ -f "${sample_dir}gradlew" ] || [ -f "${sample_dir}build.gradle" ] || [ -f "${sample_dir}build.gradle.kts" ]; then
               echo "Building sample in ${sample_dir}"
               cd "${sample_dir}"

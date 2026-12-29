@@ -39,7 +39,7 @@ jobs:
       id: gradle-build
       uses: ./dependency-submission
       with:
-        build-root-directory: .github/workflow-samples/groovy-dsl
+        build-root-directory: workflow-samples/groovy-dsl
         additional-arguments: fail
       continue-on-error: true
     - name: Check step failed
@@ -74,7 +74,7 @@ jobs:
       uses: ./dependency-submission
       with:
         gradle-version: '7.0.1'
-        build-root-directory: .github/workflow-samples/groovy-dsl
+        build-root-directory: workflow-samples/groovy-dsl
       continue-on-error: true
     - name: Check step failed
       if: steps.gradle-build.outcome != 'failure'
@@ -109,7 +109,7 @@ jobs:
       id: gradle-build
       uses: ./dependency-submission
       with:
-        build-root-directory: .github/workflow-samples/groovy-dsl
+        build-root-directory: workflow-samples/groovy-dsl
       continue-on-error: true
     - name: Check step failed
       if: steps.gradle-build.outcome != 'failure'

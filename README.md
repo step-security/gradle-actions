@@ -4,6 +4,14 @@
 
 This repository contains a set of GitHub Actions that are useful for building Gradle projects on GitHub.
 
+> [!IMPORTANT]
+> ### Important difference from upstream Gradle Actions v6
+> Starting with v6, upstream Gradle Actions includes a proprietary Enhanced Caching library. To preserve transparency and independent security review, StepSecurity Maintained Gradle Actions uses the MIT-licensed Basic Caching implementation only.
+>
+> Enhanced Caching is unavailable in this maintained version. Users who require Enhanced Caching should use the upstream Gradle action, subject to their organization's security policies and Gradle's licensing terms.
+>
+> This action defaults to `cache-provider: basic`. Explicitly setting `cache-provider: enhanced` fails the build with an error explaining that Enhanced Caching is unavailable.
+
 ## The `setup-gradle` action
 
 The `setup-gradle` action can be used to configure Gradle for optimal execution on any platform supported by GitHub Actions.
@@ -32,7 +40,7 @@ jobs:
         distribution: 'temurin'
         java-version: 17
     - name: Setup Gradle
-      uses: step-security/gradle-actions/setup-gradle@v5
+      uses: step-security/gradle-actions/setup-gradle@v6
     - name: Build with Gradle
       run: ./gradlew build
 ```
@@ -70,7 +78,7 @@ jobs:
         distribution: 'temurin'
         java-version: 17
     - name: Generate and submit dependency graph
-      uses: step-security/gradle-actions/dependency-submission@v5
+      uses: step-security/gradle-actions/dependency-submission@v6
 ```
 
 See the [full action documentation](docs/dependency-submission.md) for more advanced usage scenarios.
@@ -78,6 +86,8 @@ See the [full action documentation](docs/dependency-submission.md) for more adva
 ## The `wrapper-validation` action
 
 The `wrapper-validation` action validates the checksums of _all_ [Gradle Wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html) JAR files present in the repository and fails if any unknown Gradle Wrapper JAR files are found.
+
+The action should be run in the root of the repository, as it will recursively search for any files named `gradle-wrapper.jar`.
 
 ### Example workflow
 
@@ -93,8 +103,8 @@ jobs:
     name: "Validation"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: step-security/gradle-actions/wrapper-validation@v5
+      - uses: actions/checkout@v7
+      - uses: step-security/gradle-actions/wrapper-validation@v6
 ```
 
 See the [full action documentation](docs/wrapper-validation.md) for more advanced usage scenarios.
