@@ -38,6 +38,8 @@ describe('BasicCacheService', () => {
         jest.clearAllMocks()
         service = new BasicCacheService()
         process.env['RUNNER_OS'] = 'Linux'
+        delete process.env['GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX']
+        delete process.env['GRADLE_BUILD_ACTION_CACHE_KEY_JOB']
         mockHashFiles.mockResolvedValue(HASH)
     })
 
@@ -63,6 +65,27 @@ describe('BasicCacheService', () => {
             )
             expect(mockSaveState).toHaveBeenCalledWith('BASIC_CACHE_PRIMARY_KEY', PRIMARY_KEY)
             expect(mockSaveState).toHaveBeenCalledWith('BASIC_CACHE_RESTORED_KEY', PRIMARY_KEY)
+        })
+
+        it('namespaces the key when a key prefix and job are set', async () => {
+            process.env['GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX'] = 'smoke-test-0'
+            process.env['GRADLE_BUILD_ACTION_CACHE_KEY_JOB'] = 'groovy,dependency submission'
+            mockRestoreCache.mockResolvedValue(undefined)
+
+            await service.restore('/home/.gradle', {
+                disabled: false,
+                readOnly: false,
+                writeOnly: false,
+                overwriteExisting: false,
+                strictMatch: false,
+                cleanup: 'never',
+                includes: [],
+                excludes: []
+            })
+
+            const expectedKey = `${PRIMARY_KEY}-smoke-test-0-groovy_dependency_submission`
+            expect(mockRestoreCache).toHaveBeenCalledWith(['/home/.gradle/caches', '/home/.gradle/wrapper'], expectedKey)
+            expect(mockSaveState).toHaveBeenCalledWith('BASIC_CACHE_PRIMARY_KEY', expectedKey)
         })
 
         it('saves primary key to state even on cache miss', async () => {

@@ -164,5 +164,17 @@ async function computeCacheKey(): Promise<string> {
             `No file in ${process.cwd()} matched to [${GRADLE_BUILD_FILE_PATTERNS}], make sure you have checked out the target repository`
         )
     }
-    return `${CACHE_KEY_PREFIX}-${process.env['RUNNER_OS']}-${process.arch}-gradle-${fileHash}`
+    return `${CACHE_KEY_PREFIX}-${process.env['RUNNER_OS']}-${process.arch}-gradle-${fileHash}${computeKeySuffix()}`
+}
+
+/**
+ * The key is shared with `actions/setup-java` by default. Workflows that need an isolated cache
+ * (for example, integration tests where a later job restores what an earlier job saved) can set
+ * `GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX` and/or `GRADLE_BUILD_ACTION_CACHE_KEY_JOB` to namespace it.
+ */
+function computeKeySuffix(): string {
+    return [process.env['GRADLE_BUILD_ACTION_CACHE_KEY_PREFIX'], process.env['GRADLE_BUILD_ACTION_CACHE_KEY_JOB']]
+        .filter((value): value is string => !!value)
+        .map(value => `-${value.replace(/[,\s]/g, '_')}`)
+        .join('')
 }
