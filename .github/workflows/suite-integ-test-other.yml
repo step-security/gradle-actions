@@ -20,15 +20,6 @@ jobs:
       runner-os: '${{ inputs.runner-os }}'
       skip-dist: ${{ inputs.skip-dist }}
 
-  develocity-injection:
-    if: ${{ ! github.event.pull_request.head.repo.fork }}
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/integ-test-inject-develocity.yml
-    with:
-      skip-dist: ${{ inputs.skip-dist }}
-
   gradle-support-status:
     permissions:
       contents: read
