@@ -250,8 +250,6 @@ The basic provider does not support the following Enhanced Caching features:
 - **Overwrite existing** (`cache-overwrite-existing`): Not available with basic caching.
 - **Strict cache matching** (`gradle-home-cache-strict-match`): Not applicable since restore keys are not used.
 
-If you need these features, switch to the default [Enhanced Caching](#enhanced-caching) provider.
-
 ## Debugging and Troubleshooting
 
 To debug a failed job, it can be useful to run with [debug logging enabled](https://docs.github.com/en/actions/monitoring-and-troubleshooting-workflows/enabling-debug-logging).

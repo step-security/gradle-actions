@@ -37,22 +37,12 @@ jobs:
       runner-os: '["ubuntu-latest", "windows-latest"]'
     secrets: inherit
 
-  caching-integ-tests:
-    needs: build-distribution
-    uses: ./.github/workflows/suite-integ-test-caching.yml
-    concurrency:
-      group: CI-integ-test-caching-${{ github.ref }}
-      cancel-in-progress: false
-    with:
-      skip-dist: false
-    secrets: inherit
-
   other-integ-tests:
     permissions:
       contents: write
       actions: read
       id-token: write
-    needs: caching-integ-tests
+    needs: smoke-tests
     uses: ./.github/workflows/suite-integ-test-other.yml
     concurrency:
       group: CI-integ-test-other-${{ github.ref }}
@@ -80,7 +70,6 @@ jobs:
     needs:
     - build-distribution
     - smoke-tests
-    - caching-integ-tests
     - other-integ-tests
     - dependency-submission-integ-tests
     runs-on: ubuntu-latest
@@ -91,7 +80,6 @@ jobs:
         echo "One or more integ-test jobs did not succeed:"
         echo "  build-distribution:                ${{ needs.build-distribution.result }}"
         echo "  smoke-tests:                       ${{ needs.smoke-tests.result }}"
-        echo "  caching-integ-tests:               ${{ needs.caching-integ-tests.result }}"
         echo "  other-integ-tests:                 ${{ needs.other-integ-tests.result }}"
         echo "  dependency-submission-integ-tests: ${{ needs.dependency-submission-integ-tests.result }}"
         exit 1

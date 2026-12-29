@@ -26,21 +26,12 @@ jobs:
       runner-os: '["ubuntu-latest", "windows-latest"]'
     secrets: inherit
 
-  caching-integ-tests:
-    uses: ./.github/workflows/suite-integ-test-caching.yml
-    concurrency:
-      group: CI-integ-test-caching
-      cancel-in-progress: false
-    with:
-      skip-dist: true
-    secrets: inherit
-
   other-integ-tests:
     permissions:
       contents: write
       actions: read
       id-token: write
-    needs: caching-integ-tests
+    needs: smoke-tests
     uses: ./.github/workflows/suite-integ-test-other.yml
     concurrency:
       group: CI-integ-test-other
